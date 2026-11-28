@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Графік навчань</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: внутрішній сервіс мережі Цитрус: чітко, бадьоро, як сайт магазину
+   IDEA: настінний план-графік навчань у підсобці магазину
+   PICTURE: місячна сітка з кольоровими плашками та велика картка «найближче»
+   COLOUR and TYPE: помаранчевий Цитруса, чорний і білий на світло-сірому тлі; Manrope
+   LAYOUT: шапка з місяцем, цифри місяця, найближче + тиждень, фільтри, календар/список */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161616);--page:light-dark(#f3f3f3,#0e0e0e);--ink:light-dark(#111111,#f5f5f5);--mute:light-dark(#6e6e6e,#a3a3a3);--line:light-dark(#e6e6e6,#2a2a2a);--soft:light-dark(#fff1e5,#2b1a0b);--or:#ff7a00;--or2:light-dark(#ffe3cc,#4a2a10);
+--k-web:#ff7a00;--k-radio:#c2185b;--k-tr:#2457d6;--k-att:#7b3fb8;--k-test:#0b7a75}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+header.top{background:var(--bg);color:var(--ink);border-bottom:4px solid var(--or)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:15px;margin-bottom:14px}.brand i{font-style:normal;background:var(--or);color:#fff;border-radius:10px;padding:4px 12px;font-size:17px;letter-spacing:.01em}.brand span{color:var(--mute);font-weight:700}
+header .band{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-bottom:44px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin-top:6px}
+button,.btn{font:inherit;font-weight:700;border-radius:12px;border:0;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffb36b;outline-offset:2px}
+.mnav{display:flex;gap:8px;align-items:center}
+.mnav button{background:var(--or);color:#fff;font-size:22px;width:44px;padding:0}.mnav .today{background:var(--ink);color:var(--bg)}
+.mnav .mname{font-weight:800;font-size:19px;min-width:160px;text-align:center}
+.mnav .today{font-size:14px;width:auto;padding:0 12px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-18px}
+.kpi{background:var(--bg);border-radius:16px;padding:16px 18px;box-shadow:0 6px 20px -12px rgba(0,0,0,.25)}.kpi:first-child{background:var(--or);color:#fff}.kpi:first-child span{color:#fff;opacity:.9}
+.kpi b{display:block;font-size:clamp(28px,4vw,38px);line-height:1;font-weight:800}
+.kpi span{font-size:14px;color:var(--mute);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:var(--bg);border-radius:16px;padding:18px;box-shadow:0 6px 20px -14px rgba(0,0,0,.25)}
+.card h2{margin:0 0 12px;font-size:15px;color:var(--mute);font-weight:700}
+.next{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;cursor:pointer}
+.next .when{background:var(--soft);border-radius:16px;padding:12px 14px;text-align:center;min-width:92px}
+.next .when b{display:block;font-size:34px;line-height:1;color:var(--or)}
+.next .when span{font-size:13px;font-weight:700;color:var(--mute)}
+.next h3{margin:2px 0 6px;font-size:21px;line-height:1.2}
+.cd{font-weight:800;color:var(--or);white-space:nowrap}
+.mini{all:unset;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);width:100%;box-sizing:border-box}
+.mini:last-child{border-bottom:0}.mini:focus-visible{outline:3px solid var(--or)}
+.mini .d{font-weight:800;font-size:14px;white-space:nowrap}.mini .d small{display:block;color:var(--mute);font-weight:600}
+.mini .tt{font-weight:600;font-size:15px;line-height:1.3}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 14px}
+.chip{background:var(--bg);border:1px solid var(--bg);color:var(--ink);font-weight:600;padding:0 14px;min-height:40px;border-radius:999px}
+.chip[aria-pressed=true]{background:var(--or);color:#fff;border-color:var(--or)}.chip[aria-pressed=true] .dot{background:#fff!important}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.sp{flex:1}
+.seg{display:flex;background:var(--bg);border-radius:12px;overflow:hidden}
+.seg button{border-radius:0;background:none;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{background:var(--bg);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:14px;overflow:hidden}
+.grid .dn{font-size:13px;font-weight:800;color:#fff;padding:9px 8px;border-right:1px solid #2a2a2a;background:#111}
+.cell{min-height:120px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.cell.out{background:light-dark(#f8f8f8,#121212);color:var(--mute)}
+.cell .n{font-size:13px;font-weight:700}
+.cell.today .n{background:var(--or);color:#fff;border-radius:8px;width:26px;text-align:center}
+.ev{all:unset;cursor:pointer;display:block;font-size:13px;line-height:1.25;padding:5px 7px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,transparent);border-left:3px solid var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.star{box-shadow:inset 0 0 0 1.5px var(--c)}
+.ev:focus-visible{outline:2px solid var(--c)}.ev b{font-weight:800;margin-right:4px}
+.day h3{margin:18px 0 8px;font-size:15px;color:var(--mute);font-weight:700}
+.row{all:unset;cursor:pointer;background:var(--bg);display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:14px;border-left:4px solid var(--c);box-shadow:0 4px 16px -12px rgba(0,0,0,.3);border-radius:16px;margin-bottom:8px;box-sizing:border-box;width:100%}
+.row:focus-visible{outline:3px solid var(--or)}
+.row .t{font-size:24px;font-weight:800;line-height:1;white-space:nowrap}.row .t small{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-top:5px;white-space:normal}
+.row h4{margin:0 0 6px;font-size:17px;line-height:1.3}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);margin:0 6px 4px 0;white-space:nowrap}
+.imp{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;margin:0 6px 4px 0;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.imp.i3{border-color:var(--or);color:var(--or)}.imp.i4{background:var(--or);border-color:var(--or);color:#fff}
+.meta{font-size:14px;color:var(--mute)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--mute)}
+.admin{background:#111;color:#f5f5f5;margin-top:36px}.admin .meta,.admin ol{color:#bdbdbd}.admin .btn.ghost{color:#f5f5f5;border-color:#444}.admin .note{color:#a3a3a3}
+.admin h2{margin:0 0 6px;font-size:24px}
+.admin ol{margin:8px 0 0;padding-left:20px;color:var(--mute)}
+.drop{position:relative;display:block;margin-top:14px;border:2px dashed var(--or);border-radius:18px;padding:24px;text-align:center;background:#1c1c1c;cursor:pointer}
+.drop.hot{background:#3a230e}
+.btn.main{background:var(--or);color:#fff;display:inline-flex;align-items:center}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.err{color:#d32f2f;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+dialog{border:0;border-radius:22px;padding:0;max-width:540px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dlg-h{background:var(--c);color:#fff;padding:20px 22px}
+.dlg-h h3{margin:8px 0 0;font-size:23px;line-height:1.2}
+.dlg-b{padding:18px 22px 22px;display:grid;gap:10px}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;font-size:15px}.kv>span:first-child{color:var(--mute)}
+.kv a{color:var(--or);font-weight:700;overflow-wrap:anywhere}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.cell{min-height:58px;padding:4px}.cell .ev{font-size:0;padding:0;height:6px;border:0;background:var(--c)}.mnav .mname{min-width:0}.kv{grid-template-columns:96px minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.row{transition:transform .15s}.row:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="band">
+  <div><div class="brand"><i>Цитрус</i><span>Навчання роздрібу</span></div><h1>Графік навчань роздрібної мережі</h1><div class="sub">Вебінари, тренінги, радіошоу та тести на місяць</div></div>
+  <div class="mnav"><button id="prev" aria-label="Попередній місяць">‹</button><span class="mname" id="mname"></span><button id="nextm" aria-label="Наступний місяць">›</button><button class="today" id="tod">Сьогодні</button></div>
+</div></header>
+
+<main class="band" style="padding-top:0">
+  <section class="kpis" id="kpis"></section>
+  <section class="two">
+    <div class="card"><h2>Найближче</h2><div id="next"></div></div>
+    <div class="card"><h2 id="wkh">Наступні 7 днів</h2><div id="week"></div></div>
+  </section>
+  <div class="bar" id="filters"></div>
+  <div class="bar" style="margin-top:0">
+    <button class="chip" id="kpiOnly" aria-pressed="false">Тільки ті, що впливають на KPI</button>
+    <span class="sp"></span>
+    <div class="seg" role="group" aria-label="Вигляд"><button id="vCal">Календар</button><button id="vList">Список</button></div>
+  </div>
+  <div id="view"></div>
+  <p class="note" id="src"></p>
+</main>
+
+
+
+<dialog id="dlg"></dialog>
+
+<script src="parse.js"></script>
+<script>
+{
+const KINDS={'Вебінар':'var(--k-web)','Радіошоу':'var(--k-radio)','Тренінг':'var(--k-tr)','Атестація':'var(--k-att)','Тест':'var(--k-test)'};
+const IMP={4:'★ KPI + директори',3:'Впливає + KPI',2:'Впливає',1:'Не впливає'};
+const MON=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const MONG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],WDL=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=k=>KINDS[k]||'var(--k-web)';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date(),todayIso=iso(now);
+const dObj=s=>new Date(s+'T00:00');
+const at=e=>new Date(e.date+'T'+(e.start||'09:00')+':00');
+const human=s=>{const d=dObj(s);return d.getDate()+' '+MONG[d.getMonth()]+', '+WDL[d.getDay()]};
+const short=s=>{const d=dObj(s);return d.getDate()+' '+MONG[d.getMonth()]};
+let all=[],srcText='';
+let st={kind:'',kpi:false,view:innerWidth<700?'list':'cal',ym:[now.getFullYear(),now.getMonth()]};
+try{const v=localStorage.getItem('gn-view');if(v)st.view=v}catch(e){}
+function setData(tr,te,label){all=[...tr,...te].map((e,i)=>(e.id=i,e));srcText=label;render()}
+const pass=e=>(!st.kind||e.kind===st.kind)&&(!st.kpi||e.imp>=3);
+// події, що потрапляють на день: тренінг у свій день, тест у день старту і в день дедлайну
+function onDay(di){return all.filter(e=>pass(e)&&(e.date===di||(e.kind==='Тест'&&e.end_date===di&&e.end_date!==e.date)))}
+function impTag(e){return e.imp?'<span class="imp i'+e.imp+'">'+esc(IMP[e.imp])+'</span>':''}
+function upcoming(){return all.filter(e=>pass(e)&&at(e)>=now).sort((a,b)=>at(a)-at(b))}
+function renderKpis(){const [y,m]=st.ym,pre=y+'-'+pad(m+1);const ms=all.filter(e=>e.date.startsWith(pre));
+ const tr=ms.filter(e=>e.kind!=='Тест'),te=ms.filter(e=>e.kind==='Тест');
+ const k=[[tr.length,'навчань у місяці'],[tr.filter(e=>e.imp>=3).length,'впливають на KPI'],[tr.filter(e=>e.imp===4).length,'ключові: KPI + директори'],[te.length,'тестів у місяці']];
+ document.getElementById('kpis').innerHTML=k.map(x=>'<div class="kpi"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>').join('')}
+function renderNext(){const e=upcoming()[0],b=document.getElementById('next');
+ if(!e){b.innerHTML='<div class="empty">Запланованих навчань поки немає</div>';return}
+ const ms=at(e)-now,h=Math.floor(ms/36e5),dd=Math.floor(h/24),d=dObj(e.date);
+ const left=dd>=2?'через '+dd+' дн.':dd===1?'завтра':h>=1?'через '+h+' год':'менше ніж за годину';
+ b.innerHTML='<div class="next" id="nx" style="--c:'+col(e.kind)+'"><div class="when"><b>'+d.getDate()+'</b><span>'+esc(MONG[d.getMonth()])+'</span></div><div><div class="meta">'+esc(e.start?e.start+' · ':'')+'<span class="cd">'+left+'</span></div><h3>'+esc(e.title)+'</h3><span class="tag">'+esc(e.kind)+'</span>'+impTag(e)+'<div class="meta">'+esc(e.org)+'</div></div></div>';
+ document.getElementById('nx').onclick=()=>openDlg(e)}
+function renderWeek(){const lim=new Date(now.getTime()+7*864e5);const es=upcoming().filter(e=>at(e)<=lim);const b=document.getElementById('week');
+ if(!es.length){const n=upcoming()[1];b.innerHTML='<div class="empty">На найближчий тиждень нічого немає'+(n?'. Далі: '+esc(short(n.date)):'')+'</div>';return}
+ b.innerHTML=es.slice(0,6).map(e=>'<button class="mini" data-id="'+e.id+'"><span class="d">'+esc(short(e.date))+'<small>'+esc(e.start||'тест')+'</small></span><span><span class="tt">'+esc(e.title)+'</span><br><span class="dot" style="background:'+col(e.kind)+'"></span><span class="meta">'+esc(e.kind)+(e.imp>=3?' · '+esc(IMP[e.imp]):'')+'</span></span></button>').join('')+(es.length>6?'<div class="note">Ще '+(es.length-6)+' у календарі нижче</div>':'');
+ b.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>openDlg(all[+x.dataset.id]))}
+function renderFilters(){const f=document.getElementById('filters');
+ f.innerHTML='<button class="chip" data-k="" aria-pressed="'+(!st.kind)+'">Усі</button>'+Object.keys(KINDS).map(k=>'<button class="chip" data-k="'+esc(k)+'" aria-pressed="'+(st.kind===k)+'"><span class="dot" style="background:'+KINDS[k]+'"></span>'+esc(k)+'</button>').join('');
+ f.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;render()});
+ document.getElementById('kpiOnly').setAttribute('aria-pressed',st.kpi)}
+function label(e,di){return e.kind==='Тест'&&e.end_date!==e.date?(di===e.end_date?'Дедлайн: ':'Старт: '):''}
+function renderView(){const v=document.getElementById('view'),[y,m]=st.ym,pre=y+'-'+pad(m+1);
+ document.getElementById('mname').textContent=MON[m]+' '+y;
+ document.getElementById('vCal').setAttribute('aria-pressed',st.view==='cal');document.getElementById('vList').setAttribute('aria-pressed',st.view==='list');
+ const days=[];for(let d=new Date(y,m,1);d.getMonth()===m;d.setDate(d.getDate()+1))days.push(iso(d));
+ if(st.view==='list'){const html=days.map(di=>{const es=onDay(di).sort((a,b)=>at(a)-at(b));if(!es.length)return '';
+   return '<div class="day"><h3>'+esc(human(di))+(di===todayIso?' · сьогодні':'')+'</h3>'+es.map(e=>'<button class="row" data-id="'+e.id+'" style="--c:'+col(e.kind)+'"><div class="t">'+esc(e.start||(e.kind==='Тест'?'Тест':'—'))+'<small>'+esc(e.end?'до '+e.end:e.kind==='Тест'?short(e.date)+' – '+short(e.end_date):'')+'</small></div><div><h4>'+esc(label(e,di)+e.title)+'</h4><span class="tag">'+esc(e.kind)+'</span>'+impTag(e)+'<div class="meta">'+esc([e.org,e.aud].filter(Boolean).join(' · '))+'</div></div></button>').join('')+'</div>'}).join('');
+  v.innerHTML=html||'<div class="empty">У цьому місяці навчань немає'+(st.kind||st.kpi?' за обраним фільтром':'')+'.</div>';
+ }else{const first=new Date(y,m,1),off=(first.getDay()+6)%7;let h=WD.map(d=>'<div class="dn">'+d+'</div>').join('');
+  for(let i=0;i<42;i++){const d=new Date(y,m,1-off+i),di=iso(d);if(i>=35&&d.getMonth()!==m)break;
+   const es=onDay(di).sort((a,b)=>at(a)-at(b));
+   h+='<div class="cell'+(d.getMonth()!==m?' out':'')+(di===todayIso?' today':'')+'"><div class="n">'+d.getDate()+'</div>'+es.map(e=>'<button class="ev'+(e.imp===4?' star':'')+'" data-id="'+e.id+'" style="--c:'+col(e.kind)+'" title="'+esc((e.start?e.start+' ':'')+label(e,di)+e.title)+'"><b>'+esc(e.start||(e.kind==='Тест'?'Тест':''))+'</b>'+esc(label(e,di)+e.title.replace(/^(Вебінар|Радіошоу|Тренінг)\s*/i,''))+'</button>').join('')+'</div>'}
+  v.innerHTML='<div class="grid">'+h+'</div>';
+ }
+ v.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>openDlg(all[+b.dataset.id]));
+ document.getElementById('src').textContent=srcText}
+function openDlg(e){if(!e)return;const d=document.getElementById('dlg');d.style.setProperty('--c',col(e.kind));
+ const kv=(k,v)=>v?'<div class="kv"><span>'+esc(k)+'</span><span>'+v+'</span></div>':'';
+ const when=e.kind==='Тест'?esc(short(e.date))+(e.end_date!==e.date?' – '+esc(short(e.end_date)):''):esc(human(e.date))+(e.start?', '+esc(e.start)+(e.end?'–'+esc(e.end):''):'');
+ const link=e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(/^https?:/.test(e.linkText)||!e.linkText?'Підключитися':e.linkText)+'</a>':esc(e.linkText);
+ d.innerHTML='<div class="dlg-h"><span class="tag" style="background:rgba(255,255,255,.22);color:#fff">'+esc(e.kind)+'</span>'+(e.imp?'<span class="tag" style="background:rgba(255,255,255,.22);color:#fff">'+esc(IMP[e.imp])+'</span>':'')+'<h3>'+esc(e.title)+'</h3></div><div class="dlg-b">'+
+ kv(e.kind==='Тест'?'Терміни':'Коли',when)+kv('Для кого',esc(e.aud))+kv(e.kind==='Тест'?'Формат':'Проводить',esc(e.org))+kv('Тренер',esc(e.trainer))+kv('Категорія',esc(e.cat))+kv('Час на тест',esc(e.dur))+kv('Посилання',link)+kv('Важливо',esc(e.kind==='Тест'?e.impText:e.impText&&e.impText!==IMP[e.imp]?e.impText:''))+kv('Примітки',esc(e.note))+
+ '<div class="note">Бот нагадає в Telegram за день і за годину до початку'+(e.kind==='Тест'?' та за день до дедлайну':'')+'.</div><div class="acts"><button class="btn ghost" id="cls">Закрити</button></div></div>';
+ d.querySelector('#cls').onclick=()=>d.close();d.onclick=ev=>{if(ev.target===d)d.close()};d.showModal()}
+function render(){renderKpis();renderNext();renderWeek();renderFilters();renderView()}
+const shift=n=>{let [y,m]=st.ym;m+=n;if(m<0){m=11;y--}if(m>11){m=0;y++}st.ym=[y,m];renderKpis();renderView()};
+document.getElementById('prev').onclick=()=>shift(-1);document.getElementById('nextm').onclick=()=>shift(1);
+document.getElementById('tod').onclick=()=>{st.ym=[now.getFullYear(),now.getMonth()];renderKpis();renderView()};
+const setV=v=>{st.view=v;try{localStorage.setItem('gn-view',v)}catch(e){}renderView()};
+document.getElementById('vCal').onclick=()=>setV('cal');document.getElementById('vList').onclick=()=>setV('list');
+document.getElementById('kpiOnly').onclick=()=>{st.kpi=!st.kpi;render()};
+const SNAP_LBL='Знімок Google-таблиці «Графік навчань роздрібного каналу на 2026 рік» від 28 листопада 2026.';
+function loadSnap(){return fetch('snap.json').then(r=>r.json()).then(d=>setData(parseTrainings(d.tr),parseTests(d.te),SNAP_LBL))}
+// ---- Живе підтягування з Google-таблиці (працює, коли сайт розміщено на хостингу, а таблиця відкрита за посиланням) ----
+// Таблиця власника сайту: дві вкладки тягнуть дані з графіка відділу навчання (IMPORTRANGE), третя — власні навчання
+const SHEET={id:'1AEhLYIOssVe5RBC8qla7RloF0Or9ES3swhgJ0M_tno8',trGid:'101',teGid:'102',myGid:'0'};
+function csvRows(s){const out=[];let row=[],f='',q=false;for(let i=0;i<s.length;i++){const c=s[i];
+ if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+ else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))out.push(row);row=[]}else f+=c}
+ row.push(f);if(row.some(x=>x.trim()))out.push(row);return out}
+const csvUrl=g=>'https://docs.google.com/spreadsheets/d/'+SHEET.id+'/export?format=csv&gid='+g;
+async function loadLive(){const [a,b,c]=await Promise.all([SHEET.trGid,SHEET.teGid,SHEET.myGid].map(g=>fetch(csvUrl(g)).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()})));
+ const t=new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+ let mine=[];try{mine=parseTrainings(csvRows(c)).filter(e=>!/^приклад рядка/i.test(e.note))}catch(e){}
+ setData([...parseTrainings(csvRows(a)),...mine],parseTests(csvRows(b)),'Дані напряму з Google-таблиці, оновлено о '+t+'. Сайт перевіряє зміни кожні 10 хвилин.');return true}
+let live=false;
+async function start(){try{live=await loadLive();return}catch(e){}
+ try{await loadSnap()}catch(e){document.getElementById('view').innerHTML='<div class="empty">Не вдалося завантажити дані. Оновіть сторінку трохи пізніше.</div>'}}
+start();
+setInterval(()=>{renderNext();renderWeek()},60000);
+setInterval(()=>{if(live)loadLive().catch(()=>{})},600000);
+}
+</script>
+</body>
+</html>
