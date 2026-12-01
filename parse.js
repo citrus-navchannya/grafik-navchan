@@ -13,7 +13,10 @@ function mkYear(){let ly=null,lm=null;return (d,mo,y,hintM)=>{
 function pDate(s,yr){s=txt(s);let m=s.match(/^(\d{1,2})(?:-\d{1,2})?[./](\d{1,2})(?:[./](\d{2,4}))?/);if(!m)return '';
   const d=+m[1],mo=+m[2]-1;if(mo<0||mo>11||d<1||d>31)return '';return yr(d,mo,m[3])}
 // Період: "15 - 30.11", "15-30.11", "15.11 - 30.11", "28.11 - 05.12.2026"
-function pRange(s,yr){const t=txt(s);const m=t.match(/^(\d{1,2})(?:[./](\d{1,2})(?:[./](\d{2,4}))?)?\s*[-–—]\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/);
+function pRange(s,yr){const t=txt(s).replace(/^(з|с|від|от)\s+/i,'').replace(/\s+(по|до)\s+/i,' - ');
+  const k=t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s*[-–—]\s*(\d{1,2})(?![./\d])/);
+  if(k){const mo=+k[2]-1,d1=+k[1],d2=+k[4];if(mo<0||mo>11||d1<1||d2<1||d1>31||d2>31)return {s:'',e:''};const e=yr(d2,mo,k[3]);const s0=e.slice(0,8)+pad(d1);return s0<=e?{s:s0,e}:{s:e,e:s0}}
+  const m=t.match(/^(\d{1,2})(?:[./](\d{1,2})(?:[./](\d{2,4}))?)?\s*[-–—]\s*(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/);
   if(!m){const d=pDate(t,yr);return {s:d,e:d}}
   const d1=+m[1],d2=+m[4],m2=+m[5]-1,m1=m[2]?+m[2]-1:m2;if(m2<0||m2>11||m1<0||m1>11||d1<1||d1>31||d2<1||d2>31)return {s:'',e:''};
   const e=yr(d2,m2,m[6]);let y=+e.slice(0,4);if(m[3]){y=+m[3];if(y<100)y+=2000}else if(m1>m2)y--;
