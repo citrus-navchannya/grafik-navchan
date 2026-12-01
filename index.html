@@ -125,7 +125,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <script>
 {
 const KINDS={'Вебінар':'var(--k-web)','Радіошоу':'var(--k-radio)','Тренінг':'var(--k-tr)','Атестація':'var(--k-att)','Тест':'var(--k-test)'};
-const IMP={4:'★ KPI + директори',3:'Впливає + KPI',2:'Впливає',1:'Не впливає'};
+const IMP={4:'Впливає на KPI + директори',3:'Впливає на KPI',2:'Впливає',1:'Не впливає на KPI'};
+const impL=e=>(e.star?'★ ':'')+IMP[e.imp];
 const MON=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
 const MONG=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
 const WD=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],WDL=['неділя','понеділок','вівторок','середа','четвер','пʼятниця','субота'];
@@ -144,34 +145,36 @@ try{const v=localStorage.getItem('gn-view');if(v)st.view=v}catch(e){}
 function setData(tr,te,label){all=[...tr,...te].map((e,i)=>(e.id=i,e));srcText=label;render()}
 const pass=e=>(!st.kind||e.kind===st.kind)&&(!st.kpi||e.imp>=3);
 // події, що потрапляють на день: тренінг у свій день, тест у день старту і в день дедлайну
-function onDay(di){return all.filter(e=>pass(e)&&(e.date===di||(e.kind==='Тест'&&e.end_date===di&&e.end_date!==e.date)))}
-function impTag(e){return e.imp?'<span class="imp i'+e.imp+'">'+esc(IMP[e.imp])+'</span>':''}
-function upcoming(){return all.filter(e=>pass(e)&&at(e)>=now).sort((a,b)=>at(a)-at(b))}
+const multi=e=>e.end_date&&e.end_date!==e.date;
+function onDay(di){return all.filter(e=>pass(e)&&(e.date===di||(multi(e)&&e.end_date===di)))}
+function impTag(e){return e.imp?'<span class="imp i'+e.imp+'">'+esc(impL(e))+'</span>':''}
+const endAt=e=>multi(e)?new Date(e.end_date+'T23:59:00'):at(e);
+function upcoming(){return all.filter(e=>pass(e)&&endAt(e)>=now).sort((a,b)=>Math.max(at(a),now)-Math.max(at(b),now))}
 function renderKpis(){const [y,m]=st.ym,pre=y+'-'+pad(m+1);const ms=all.filter(e=>e.date.startsWith(pre));
  const tr=ms.filter(e=>e.kind!=='Тест'),te=ms.filter(e=>e.kind==='Тест');
- const k=[[tr.length,'навчань у місяці'],[tr.filter(e=>e.imp>=3).length,'впливають на KPI'],[tr.filter(e=>e.imp===4).length,'ключові: KPI + директори'],[te.length,'тестів у місяці']];
+ const k=[[tr.length,'навчань у місяці'],[tr.filter(e=>e.imp>=3).length,'впливають на KPI'],[tr.filter(e=>e.imp===4).length,'KPI + директори'],[te.length,'тестів у місяці']];
  document.getElementById('kpis').innerHTML=k.map(x=>'<div class="kpi"><b>'+x[0]+'</b><span>'+esc(x[1])+'</span></div>').join('')}
 function renderNext(){const e=upcoming()[0],b=document.getElementById('next');
  if(!e){b.innerHTML='<div class="empty">Запланованих навчань поки немає</div>';return}
  const ms=at(e)-now,h=Math.floor(ms/36e5),dd=Math.floor(h/24),d=dObj(e.date);
- const left=dd>=2?'через '+dd+' дн.':dd===1?'завтра':h>=1?'через '+h+' год':'менше ніж за годину';
+ const left=ms<0?(e.end_date===todayIso?'сьогодні останній день':'триває до '+short(e.end_date)):dd>=2?'через '+dd+' дн.':dd===1?'завтра':h>=1?'через '+h+' год':'менше ніж за годину';
  b.innerHTML='<div class="next" id="nx" style="--c:'+col(e.kind)+'"><div class="when"><b>'+d.getDate()+'</b><span>'+esc(MONG[d.getMonth()])+'</span></div><div><div class="meta">'+esc(e.start?e.start+' · ':'')+'<span class="cd">'+left+'</span></div><h3>'+esc(e.title)+'</h3><span class="tag">'+esc(e.kind)+'</span>'+impTag(e)+'<div class="meta">'+esc(e.org)+'</div></div></div>';
  document.getElementById('nx').onclick=()=>openDlg(e)}
 function renderWeek(){const lim=new Date(now.getTime()+7*864e5);const es=upcoming().filter(e=>at(e)<=lim);const b=document.getElementById('week');
  if(!es.length){const n=upcoming()[1];b.innerHTML='<div class="empty">На найближчий тиждень нічого немає'+(n?'. Далі: '+esc(short(n.date)):'')+'</div>';return}
- b.innerHTML=es.slice(0,6).map(e=>'<button class="mini" data-id="'+e.id+'"><span class="d">'+esc(short(e.date))+'<small>'+esc(e.start||'тест')+'</small></span><span><span class="tt">'+esc(e.title)+'</span><br><span class="dot" style="background:'+col(e.kind)+'"></span><span class="meta">'+esc(e.kind)+(e.imp>=3?' · '+esc(IMP[e.imp]):'')+'</span></span></button>').join('')+(es.length>6?'<div class="note">Ще '+(es.length-6)+' у календарі нижче</div>':'');
+ b.innerHTML=es.slice(0,6).map(e=>'<button class="mini" data-id="'+e.id+'"><span class="d">'+esc(short(e.date))+'<small>'+esc(e.start||'тест')+'</small></span><span><span class="tt">'+esc(e.title)+'</span><br><span class="dot" style="background:'+col(e.kind)+'"></span><span class="meta">'+esc(e.kind)+(e.imp>=3?' · '+esc(impL(e)):'')+'</span></span></button>').join('')+(es.length>6?'<div class="note">Ще '+(es.length-6)+' у календарі нижче</div>':'');
  b.querySelectorAll('[data-id]').forEach(x=>x.onclick=()=>openDlg(all[+x.dataset.id]))}
 function renderFilters(){const f=document.getElementById('filters');
  f.innerHTML='<button class="chip" data-k="" aria-pressed="'+(!st.kind)+'">Усі</button>'+Object.keys(KINDS).map(k=>'<button class="chip" data-k="'+esc(k)+'" aria-pressed="'+(st.kind===k)+'"><span class="dot" style="background:'+KINDS[k]+'"></span>'+esc(k)+'</button>').join('');
  f.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;render()});
  document.getElementById('kpiOnly').setAttribute('aria-pressed',st.kpi)}
-function label(e,di){return e.kind==='Тест'&&e.end_date!==e.date?(di===e.end_date?'Дедлайн: ':'Старт: '):''}
+function label(e,di){return multi(e)?(di===e.end_date?(e.kind==='Тест'?'Дедлайн: ':'Останній день: '):'Старт: '):''}
 function renderView(){const v=document.getElementById('view'),[y,m]=st.ym,pre=y+'-'+pad(m+1);
  document.getElementById('mname').textContent=MON[m]+' '+y;
  document.getElementById('vCal').setAttribute('aria-pressed',st.view==='cal');document.getElementById('vList').setAttribute('aria-pressed',st.view==='list');
  const days=[];for(let d=new Date(y,m,1);d.getMonth()===m;d.setDate(d.getDate()+1))days.push(iso(d));
  if(st.view==='list'){const html=days.map(di=>{const es=onDay(di).sort((a,b)=>at(a)-at(b));if(!es.length)return '';
-   return '<div class="day"><h3>'+esc(human(di))+(di===todayIso?' · сьогодні':'')+'</h3>'+es.map(e=>'<button class="row" data-id="'+e.id+'" style="--c:'+col(e.kind)+'"><div class="t">'+esc(e.start||(e.kind==='Тест'?'Тест':'—'))+'<small>'+esc(e.end?'до '+e.end:e.kind==='Тест'?short(e.date)+' – '+short(e.end_date):'')+'</small></div><div><h4>'+esc(label(e,di)+e.title)+'</h4><span class="tag">'+esc(e.kind)+'</span>'+impTag(e)+'<div class="meta">'+esc([e.org,e.aud].filter(Boolean).join(' · '))+'</div></div></button>').join('')+'</div>'}).join('');
+   return '<div class="day"><h3>'+esc(human(di))+(di===todayIso?' · сьогодні':'')+'</h3>'+es.map(e=>'<button class="row" data-id="'+e.id+'" style="--c:'+col(e.kind)+'"><div class="t">'+esc(e.start||(e.kind==='Тест'?'Тест':'—'))+'<small>'+esc(multi(e)?short(e.date)+' – '+short(e.end_date):e.end?'до '+e.end:'')+'</small></div><div><h4>'+esc(label(e,di)+e.title)+'</h4><span class="tag">'+esc(e.kind)+'</span>'+impTag(e)+'<div class="meta">'+esc([e.org,e.aud].filter(Boolean).join(' · '))+'</div></div></button>').join('')+'</div>'}).join('');
   v.innerHTML=html||'<div class="empty">У цьому місяці навчань немає'+(st.kind||st.kpi?' за обраним фільтром':'')+'.</div>';
  }else{const first=new Date(y,m,1),off=(first.getDay()+6)%7;let h=WD.map(d=>'<div class="dn">'+d+'</div>').join('');
   for(let i=0;i<42;i++){const d=new Date(y,m,1-off+i),di=iso(d);if(i>=35&&d.getMonth()!==m)break;
@@ -183,10 +186,10 @@ function renderView(){const v=document.getElementById('view'),[y,m]=st.ym,pre=y+
  document.getElementById('src').textContent=srcText}
 function openDlg(e){if(!e)return;const d=document.getElementById('dlg');d.style.setProperty('--c',col(e.kind));
  const kv=(k,v)=>v?'<div class="kv"><span>'+esc(k)+'</span><span>'+v+'</span></div>':'';
- const when=e.kind==='Тест'?esc(short(e.date))+(e.end_date!==e.date?' – '+esc(short(e.end_date)):''):esc(human(e.date))+(e.start?', '+esc(e.start)+(e.end?'–'+esc(e.end):''):'');
+ const when=(e.kind==='Тест'||multi(e))?esc(short(e.date))+(multi(e)?' – '+esc(short(e.end_date)):'')+(e.start?', '+esc(e.start):''):esc(human(e.date))+(e.start?', '+esc(e.start)+(e.end?'–'+esc(e.end):''):'');
  const link=e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(/^https?:/.test(e.linkText)||!e.linkText?'Підключитися':e.linkText)+'</a>':esc(e.linkText);
- d.innerHTML='<div class="dlg-h"><span class="tag" style="background:rgba(255,255,255,.22);color:#fff">'+esc(e.kind)+'</span>'+(e.imp?'<span class="tag" style="background:rgba(255,255,255,.22);color:#fff">'+esc(IMP[e.imp])+'</span>':'')+'<h3>'+esc(e.title)+'</h3></div><div class="dlg-b">'+
- kv(e.kind==='Тест'?'Терміни':'Коли',when)+kv('Для кого',esc(e.aud))+kv(e.kind==='Тест'?'Формат':'Проводить',esc(e.org))+kv('Тренер',esc(e.trainer))+kv('Категорія',esc(e.cat))+kv('Час на тест',esc(e.dur))+kv('Посилання',link)+kv('Важливо',esc(e.kind==='Тест'?e.impText:e.impText&&e.impText!==IMP[e.imp]?e.impText:''))+kv('Примітки',esc(e.note))+
+ d.innerHTML='<div class="dlg-h"><span class="tag" style="background:rgba(255,255,255,.22);color:#fff">'+esc(e.kind)+'</span>'+(e.imp?'<span class="tag" style="background:rgba(255,255,255,.22);color:#fff">'+esc(impL(e))+'</span>':'')+'<h3>'+esc(e.title)+'</h3></div><div class="dlg-b">'+
+ kv(e.kind==='Тест'||multi(e)?'Терміни':'Коли',when)+kv('Для кого',esc(e.aud))+kv(e.kind==='Тест'?'Формат':'Проводить',esc(e.org))+kv('Тренер',esc(e.trainer))+kv('Категорія',esc(e.cat))+kv('Час на тест',esc(e.dur))+kv('Посилання',link)+kv('Важливо',esc(e.kind==='Тест'?e.impText:e.impText&&e.impText!==IMP[e.imp]?e.impText:''))+kv('Примітки',esc(e.note))+
  '<div class="note">Бот нагадає в Telegram за день і за годину до початку'+(e.kind==='Тест'?' та за день до дедлайну':'')+'.</div><div class="acts"><button class="btn ghost" id="cls">Закрити</button></div></div>';
  d.querySelector('#cls').onclick=()=>d.close();d.onclick=ev=>{if(ev.target===d)d.close()};d.showModal()}
 function render(){renderKpis();renderNext();renderWeek();renderFilters();renderView()}
